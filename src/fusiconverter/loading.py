@@ -61,6 +61,8 @@ def load_mat_image(mat_path):
         with h5py.File(mat_path, 'r') as file:
             image_name = 'I'
             image = file[image_name][()]
+            if 'MATLAB_class' in file[image_name].attrs:  # MATLAB saves column-major, so h5py reads the axes reversed
+                image = image.T
             voxel_size = tuple(float(v) for v in file['metadata/voxelSize'][()].flatten())
         return image, voxel_size, None, image_name
 
