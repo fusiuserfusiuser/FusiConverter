@@ -18,16 +18,16 @@ print("Launching Napari Image Viewer...")
 viewer = napari.Viewer()
 
 add_landmark_widget = AddLandmark(viewer)
-viewer.window.add_dock_widget(add_landmark_widget, area='right')
+viewer.window.add_dock_widget(add_landmark_widget, name='Add landmark', area='right', menu=viewer.window.window_menu)
 
 alignment_widget = AlignmentWidget(viewer)
-viewer.window.add_dock_widget(alignment_widget)
+viewer.window.add_dock_widget(alignment_widget, name='Alignment', menu=viewer.window.window_menu)
 
 manual_alignment_widget = ManualAlignmentWidget(viewer)
-viewer.window.add_dock_widget(manual_alignment_widget, area='right')
+viewer.window.add_dock_widget(manual_alignment_widget, name='Manual alignment', area='right', menu=viewer.window.window_menu)
 
 register_to_atlas_areas_widget = RegisterToAreasWidget(viewer)
-viewer.window.add_dock_widget(register_to_atlas_areas_widget, area='right')
+viewer.window.add_dock_widget(register_to_atlas_areas_widget, name='Register to areas', area='right', menu=viewer.window.window_menu)
 
 # Load the atlases on startup, applying the Allen atlas's saved alignment without asking.
 # The data folder sits next to FusiConverter.
