@@ -57,28 +57,29 @@ def prepare_image_for_layer(image, voxel_size):
 def load_mat_image(mat_path):
     """Read image, voxel size (mm) and origin (mm) straight from a .mat acquisition file."""
 
-    if '2026' not in str(mat_path):
-        data = io.loadmat(mat_path)       
-        for image_name in ['bmode', 'doppler', 'Ihq', 'I']:
-            if image_name in data:
-                break
-        else:
-            raise ValueError(f"Could not find image data in {mat_path}.")
-
-        metadata = {}
-        if 'metadata' in data:
-            for name in data['metadata'].dtype.names:
-                metadata[name] = np.asarray(data['metadata'][name].item()).flatten()
-
-        if 'origen' in metadata:
-            metadata['origin'] = metadata.pop('origen')
-
-        voxel_size = tuple(float(v) for v in metadata['voxelSize']) if 'voxelSize' in metadata else None
-        origin = tuple(float(v) for v in metadata['origin']) if 'origin' in metadata else None # TODO: Can I just drop origin? What is it needed for?
-        return np.asarray(data[image_name]), voxel_size, origin, image_name
-    else:
+    if h5py.is_hdf5(mat_path):  # some exports (e.g. the 2026 HQproxy files) are HDF5, which scipy can't read
         with h5py.File(mat_path, 'r') as file:
             image_name = 'I'
             image = file[image_name][()]
             voxel_size = tuple(float(v) for v in file['metadata/voxelSize'][()].flatten())
         return image, voxel_size, None, image_name
+
+    data = io.loadmat(mat_path)
+
+    for image_name in ['bmode', 'doppler', 'Ihq', 'I']:
+        if image_name in data:
+            break
+    else:
+        raise ValueError(f"Could not find image data in {mat_path}.")
+
+    metadata = {}
+    if 'metadata' in data:
+        for name in data['metadata'].dtype.names:
+            metadata[name] = np.asarray(data['metadata'][name].item()).flatten()
+
+    if 'origen' in metadata:
+        metadata['origin'] = metadata.pop('origen')
+
+    voxel_size = tuple(float(v) for v in metadata['voxelSize']) if 'voxelSize' in metadata else None
+    origin = tuple(float(v) for v in metadata['origin']) if 'origin' in metadata else None # TODO: Can I just drop origin? What is it needed for?
+    return np.asarray(data[image_name]), voxel_size, origin, image_name
